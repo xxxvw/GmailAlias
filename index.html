@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gmail别名生成器</title>
+    <meta name="description" content="使用 Gmail 点号和加号规则创建别名，用于整理 newsletter、通知邮件、来源追踪和受控测试流程。">
+    <meta property="og:title" content="Gmail别名生成器">
+    <meta property="og:description" content="邮箱规范化检测、Gmail 综合别名、加号别名和点号别名生成工具。">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#09090b">
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260705-1">
+    <script>
+      (() => {
+        try {
+          const mode = localStorage.getItem("email_variations_theme") || "light";
+          const theme =
+            mode === "system"
+              ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+              : mode === "dark"
+                ? "dark"
+                : "light";
+
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          document.documentElement.style.backgroundColor =
+            theme === "dark" ? "#09090b" : "#fff";
+        } catch {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
+          document.documentElement.style.backgroundColor = "#09090b";
+        }
+      })();
+    </script>
+    <script src="script.js?v=20260705-1" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="header-inner">
+          <div class="header-left">
+            <a class="brand" href="#" aria-label="Gmail别名生成器 首页">
+              <img src="logo.svg" alt="" width="42" height="42">
+              <span>Gmail别名生成器</span>
+            </a>
+            <nav class="main-nav" aria-label="主导航">
+              <a class="is-active" href="#">首页</a>
+              <a href="https://htools.zrf.me/">工具站</a>
+              <a href="https://blog.zrf.me/">博客</a>
+            </nav>
+          </div>
+
+          <div class="header-actions">
+            <div class="language-switcher">
+              <button class="icon-btn" type="button" id="languageButton" aria-label="切换语言" aria-expanded="false" aria-controls="languageMenu">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 8 6 6"></path>
+                  <path d="m4 14 6-6 2-3"></path>
+                  <path d="M2 5h12"></path>
+                  <path d="M7 2h1"></path>
+                  <path d="m22 22-5-10-5 10"></path>
+                  <path d="M14 18h6"></path>
+                </svg>
+              </button>
+              <div class="language-menu" id="languageMenu" role="menu" aria-label="选择语言" hidden>
+                <button class="language-option" type="button" role="menuitem" data-locale="en">
+                  <span>English</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="zh-CN">
+                  <span>简体中文</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="zh-TW">
+                  <span>繁體中文</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="ja">
+                  <span>日本語</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="ko">
+                  <span>한국어</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="de">
+                  <span>Deutsch</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="fr">
+                  <span>Français</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="it">
+                  <span>Italiano</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="language-option" type="button" role="menuitem" data-locale="ru">
+                  <span>Русский</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="theme-switcher">
+              <button class="icon-btn theme-toggle" type="button" id="themeToggle" aria-label="切换主题" aria-expanded="false" aria-controls="themeMenu">
+                <svg class="icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+              </button>
+              <div class="theme-menu" id="themeMenu" role="menu" aria-label="选择主题" hidden>
+                <button class="theme-option" type="button" role="menuitem" data-theme-mode="light">
+                  <span>浅色</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="theme-option" type="button" role="menuitem" data-theme-mode="dark">
+                  <span>深色</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+                <button class="theme-option" type="button" role="menuitem" data-theme-mode="system">
+                  <span>跟随系统</span>
+                  <svg class="icon check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m20 6-11 11-5-5"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <a class="icon-btn github-link" href="https://github.com/shaoyouvip/GmailAlias" target="_blank" rel="noopener noreferrer" aria-label="查看 GitHub 源码" title="查看 GitHub 源码">
+              <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0 1 12 5.78c1.02 0 2.05.14 3.01.41 2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.1.82 2.22v3.3c0 .32.22.7.83.58A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="container">
+          <section class="page-title" aria-labelledby="pageHeading">
+            <div>
+              <h1 id="pageHeading">Gmail邮箱别名工具列表</h1>
+              <p>使用 Gmail 点号和加号规则创建别名，用于整理 newsletter、通知邮件、来源追踪和受控测试流程。</p>
+            </div>
+            <aside class="hero-side-card" aria-label="隐私摘要">
+              <strong>本地运行 · 无数据上传</strong>
+              <span>生成、检测、复制和导出都在浏览器里完成。UI 采用工具导航站风格，内容专注 Gmail 别名生成。</span>
+            </aside>
+          </section>
+
+          <section class="tool-area" id="toolPanelSection" aria-label="邮箱别名工具">
+            <div class="tool-main">
+              <div class="tabs" role="tablist" aria-label="工具类型">
+                <button class="tab is-active" type="button" id="plusTab" role="tab" aria-selected="true" aria-controls="toolPanel" data-mode="plus">加号别名</button>
+                <button class="tab" type="button" id="dotTab" role="tab" aria-selected="false" aria-controls="toolPanel" data-mode="dot">点号别名</button>
+                <button class="tab" type="button" id="normalizeTab" role="tab" aria-selected="false" aria-controls="toolPanel" data-mode="normalize">规范化检测</button>
+                <button class="tab" type="button" id="aliasTab" role="tab" aria-selected="false" aria-controls="toolPanel" data-mode="alias">综合别名</button>
+              </div>
+
+              <div class="tool-card card" id="toolPanel" role="tabpanel" aria-labelledby="plusTab">
+                <div class="tool-preview">
+                  <div class="tool-preview-art" aria-hidden="true"></div>
+                  <div class="tool-preview-content">
+                    <span class="tool-preview-kicker" id="toolKicker">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m8 11 2 2 4-4"></path>
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                      </svg>
+                      Email · Cleaning
+                    </span>
+                    <h2 id="toolTitle">邮箱规范化检测器</h2>
+                    <p id="toolDescription">检查 Gmail 点号、加号标签和 googlemail.com 是否会归并到同一个地址。</p>
+                  </div>
+                </div>
+
+                <div class="card-content">
+                  <div class="normalization-controls" id="normalizationControls">
+                    <label for="bulkEmails">邮箱列表</label>
+                    <textarea id="bulkEmails" spellcheck="false" placeholder="每行一个邮箱，或用逗号分隔&#10;alex.jordan@gmail.com&#10;alexjordan+promo@gmail.com&#10;alex.jordan@googlemail.com"></textarea>
+                    <div class="control-actions">
+                      <button class="btn btn-primary generate-btn" id="analyzeButton" type="button">检测邮箱</button>
+                      <button class="btn btn-outline" id="sampleButton" type="button">填入示例</button>
+                    </div>
+                  </div>
+
+                  <div class="single-controls" id="singleControls" hidden>
+                    <div class="input-row">
+                      <div class="input-wrap">
+                        <input id="emailInput" type="email" autocomplete="email" spellcheck="false" placeholder="例如：alex.jordan@gmail.com" aria-label="Gmail 地址">
+                        <button class="clear-input" id="clearInput" type="button" aria-label="清空邮箱地址" hidden>
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                          </svg>
+                        </button>
+                      </div>
+                      <button class="btn btn-primary generate-btn" id="generateButton" type="button">生成别名</button>
+                    </div>
+
+                    <div class="option-grid" id="plusOptions">
+                      <div class="option-block">
+                        <label for="customTags">自定义标签</label>
+                        <input id="customTags" type="text" placeholder="可选标签，用逗号分隔" spellcheck="false">
+                        <p>我们会自动标准化标签（字母、数字、连字符），并与默认标签合并。</p>
+                      </div>
+                      <div class="option-block">
+                        <p class="option-title">常用标签建议</p>
+                        <p class="option-copy">点击标签可快速加入命名列表。</p>
+                        <div class="tag-cloud" id="tagCloud"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="helper-note" id="helperNote">支持 @gmail.com 与 @googlemail.com，检测和生成都在浏览器本地完成。</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-panel" aria-label="工具信息">
+              <section class="info-card">
+                <h2>工具信息</h2>
+                <div class="metric-grid">
+                  <div class="metric-card">
+                    <span>工具</span>
+                    <strong>4</strong>
+                  </div>
+                  <div class="metric-card">
+                    <span>导出</span>
+                    <strong>CSV</strong>
+                  </div>
+                  <div class="metric-card">
+                    <span>默认标签</span>
+                    <strong>12</strong>
+                  </div>
+                  <div class="metric-card">
+                    <span>隐私</span>
+                    <strong>本地</strong>
+                  </div>
+                </div>
+              </section>
+
+              <section class="info-card">
+                <h3>分类</h3>
+                <div class="filter-list">
+                  <span class="filter-chip">Email</span>
+                  <span class="filter-chip">Gmail</span>
+                  <span class="filter-chip">去重</span>
+                  <span class="filter-chip">来源追踪</span>
+                </div>
+              </section>
+
+              <section class="info-card">
+                <h3>使用建议</h3>
+                <p>先用规范化检测器确认重复地址，再用综合别名或加号/点号工具生成可追踪地址。关键注册流程上线前，建议实际测试一次。</p>
+              </section>
+            </aside>
+
+            <section class="results" id="resultsSection" aria-live="polite" hidden>
+              <div class="results-top">
+                <div class="results-heading">
+                  <h2 id="resultsTitle">检测结果</h2>
+                  <span class="badge count-badge" id="resultsCount">0 条记录</span>
+                </div>
+                <div class="results-actions">
+                  <button class="btn btn-outline" id="copyAllButton" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copyAllLabel">复制全部</span>
+                  </button>
+                  <button class="btn btn-outline" id="downloadButton" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <path d="M7 10l5 5 5-5"></path>
+                      <path d="M12 15V3"></path>
+                    </svg>
+                    下载 Excel
+                  </button>
+                </div>
+              </div>
+              <p class="results-helper" id="resultsHelper"></p>
+              <div class="result-list" id="resultList"></div>
+            </section>
+          </section>
+
+          <article class="prose">
+            <p>邮箱别名工具把 Gmail 的点号忽略、加号标签和大小写不敏感规则整理成可直接使用的工作流。你可以检测地址是否重复，也可以生成多组别名，用于邮件分类、来源追踪、活动标记和测试流程。</p>
+
+            <h2>这些工具分别解决什么问题</h2>
+            <ul>
+              <li><strong>邮箱规范化检测器</strong>：把不同写法归并成标准地址，适合注册去重、CRM 清洗和客服核对。</li>
+              <li><strong>Gmail别名生成器</strong>：组合基础地址、点号别名和加号标签，适合快速建立一套别名体系。</li>
+              <li><strong>Gmail加号别名生成器</strong>：围绕标签生成地址，适合 newsletter、账单、安全提醒和活动来源追踪。</li>
+              <li><strong>Gmail点号别名生成器</strong>：生成不含 +tag 的点号别名，适合遇到第三方屏蔽加号标签的场景。</li>
+            </ul>
+
+            <h2>隐私与导出</h2>
+            <p>所有检测和生成都在浏览器本地完成，不会上传邮箱地址或生成结果。结果可以单条复制、批量复制或下载 Excel，方便保存到 Gmail、CRM、营销工具或团队 Wiki。</p>
+          </article>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <p>© 2026  <a href="https://github.com/shaoyouvip/GmailAlias" target="_blank" rel="noopener noreferrer">Gmail Alias</a>  All Rights Reserved.</p>
+        </div>
+      </footer>
+    </div>
+
+  </body>
+</html>

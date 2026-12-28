@@ -4,7 +4,7 @@ Gmail Alias 是一个纯静态的 Gmail 别名生成器，用于快速生成和�
 
 ## 界面预览
 
-![Gmail Alias 界面预览](screenshots/interface-preview.png)
+![Gmail Alias 界面预览](interface-preview.png)
 
 ## 功能特性
 
